@@ -14,6 +14,7 @@ from src.models.dataset import Dataset
 from src.models.run import Run
 from src.services.audit import record
 from src.services.exports import result_keys
+from src.services.predictions import PredictionStore
 from src.utils.csv_data import render_csv
 
 log = logging.getLogger(__name__)
@@ -51,8 +52,9 @@ def verify_result(result):
         raise ValueError("当前参数没有得到可交接的结果。请检查数据并调整参数。")
     samples = set()
     chart = PROFILE["chart"]["key"]
+    keys = set(result_keys())
     for row in result["rows"]:
-        if not set(result_keys()).issubset(row) or row["sample_id"] in samples:
+        if not keys.issubset(row) or row["sample_id"] in samples:
             raise ValueError("算法结果包含重复样本或缺少导出列。")
         if not isinstance(row[chart], (float, int)) or not math.isfinite(row[chart]):
             raise ValueError("算法结果包含无效的图表数值。")
@@ -67,7 +69,7 @@ def execute(job):
     result = None
     error = None
     try:
-        result = verify_result(analyze(rows, parameter))
+        result = verify_result(analyze(rows, parameter, PredictionStore()))
         artifact = f"{run_id}-{lease}.csv"
         path = ARTIFACTS / artifact
         temporary = path.with_suffix(".tmp")

@@ -18,8 +18,16 @@ def work_packets(rows, approved):
             "transect": name,
             "along_fence_m": points[0]["along_fence_m"],
             "recommended_order": [point["sample_id"] for point in ranked],
+            "recommended_stability": {point["sample_id"]: point["stability"] for point in ranked},
+            "recommended_dependence": {
+                point["sample_id"]: point["ablation"] for point in ranked if point["ablation"]
+            },
             "signed_route": [
-                {"sample_id": point["sample_id"], "downwind_m": point["downwind_m"], "task": point["decision"]}
+                {
+                    "sample_id": point["sample_id"], "downwind_m": point["downwind_m"],
+                    "task": point["decision"], "stability": point["stability"],
+                    "ablation": point["ablation"],
+                }
                 for point in route
             ],
             "route_reach_m": route[-1]["downwind_m"] if route else 0,

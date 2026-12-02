@@ -21,6 +21,14 @@ def predict_intervals(model, rows):
                np.maximum(0, means + 1.96 * deviation))
 
 
+def predict_interval_list(model, rows):
+    means, deviation = model.predict(locations(rows), return_std=True)
+    return [
+        (max(0.0, float(mean)), max(0.0, float(mean - 1.96 * std)), max(0.0, float(mean + 1.96 * std)))
+        for mean, std in zip(means, deviation)
+    ]
+
+
 def audit_surface(model, holdout, training):
     observations = np.asarray([row["depth_cm"] for row in holdout])
     intervals = np.asarray(list(predict_intervals(model, holdout)))
